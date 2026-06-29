@@ -52,8 +52,11 @@ export async function fetchUpstream(
       // @ts-expect-error — Node 18+ fetch needs duplex for streaming body
       duplex: 'half',
     })
-  } catch {
-    return NextResponse.json({ error: 'upstream timeout' }, { status: 504 })
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      return NextResponse.json({ error: 'upstream timeout' }, { status: 504 })
+    }
+    return NextResponse.json({ error: 'bad gateway' }, { status: 502 })
   }
 
   const body = await response.arrayBuffer()

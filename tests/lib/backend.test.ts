@@ -62,3 +62,18 @@ describe('fetchUpstream — header filtering', () => {
     expect(sent.get('cookie')).toBeNull()
   })
 })
+
+describe('module-level env guard', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    delete process.env.CLAIMS_API_URL
+  })
+
+  afterEach(() => {
+    process.env.CLAIMS_API_URL = 'https://claims.example.com'
+  })
+
+  it('throws when CLAIMS_API_URL is not set', async () => {
+    await expect(import('@/lib/backend')).rejects.toThrow('CLAIMS_API_URL env var is not set')
+  })
+})
