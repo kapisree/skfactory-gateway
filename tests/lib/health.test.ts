@@ -40,6 +40,7 @@ describe('getHealthResponse', () => {
     const { getHealthResponse } = await import('@/lib/health')
     const result = await getHealthResponse()
     expect(result.services.claims.status).toBe('down')
+    expect(result.services.claims.stale).toBe(true)
     expect(result.services.tasks.status).toBe('up')
   })
 

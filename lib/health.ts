@@ -1,13 +1,16 @@
 import { fetchWithTimeout, BACKEND_URLS } from '@/lib/backend'
 import type { ClaimsHealth, TasksHealth, HealthResponse, Claim, Task } from '@/lib/types'
 
+const DOWN_CLAIMS: ClaimsHealth = { status: 'down', latencyMs: 0, totalClaims: 0, recentClaims: [], stale: true }
+const DOWN_TASKS: TasksHealth = { status: 'down', latencyMs: 0, totalTasks: 0, recentTasks: [], stale: true }
+
 async function getClaimsHealth(): Promise<ClaimsHealth> {
   const start = Date.now()
   try {
     const res = await fetchWithTimeout(`${BACKEND_URLS.claims}/claims`)
     const latencyMs = Date.now() - start
     if (!res.ok) {
-      return { status: 'degraded', latencyMs, totalClaims: 0, recentClaims: [] }
+      return { status: 'degraded', latencyMs, totalClaims: 0, recentClaims: [], stale: true }
     }
     const claims: Claim[] = await res.json()
     const status = latencyMs < 1000 ? 'up' : 'degraded'
@@ -18,7 +21,7 @@ async function getClaimsHealth(): Promise<ClaimsHealth> {
       recentClaims: claims.slice(0, 5),
     }
   } catch {
-    return { status: 'down', latencyMs: Date.now() - start, totalClaims: 0, recentClaims: [] }
+    return { status: 'down', latencyMs: Date.now() - start, totalClaims: 0, recentClaims: [], stale: true }
   }
 }
 
@@ -28,7 +31,7 @@ async function getTasksHealth(): Promise<TasksHealth> {
     const res = await fetchWithTimeout(`${BACKEND_URLS.tasks}/tasks`)
     const latencyMs = Date.now() - start
     if (!res.ok) {
-      return { status: 'degraded', latencyMs, totalTasks: 0, recentTasks: [] }
+      return { status: 'degraded', latencyMs, totalTasks: 0, recentTasks: [], stale: true }
     }
     const tasks: Task[] = await res.json()
     const status = latencyMs < 1000 ? 'up' : 'degraded'
@@ -39,7 +42,7 @@ async function getTasksHealth(): Promise<TasksHealth> {
       recentTasks: tasks.slice(0, 5),
     }
   } catch {
-    return { status: 'down', latencyMs: Date.now() - start, totalTasks: 0, recentTasks: [] }
+    return { status: 'down', latencyMs: Date.now() - start, totalTasks: 0, recentTasks: [], stale: true }
   }
 }
 
@@ -48,9 +51,6 @@ export async function getHealthResponse(): Promise<HealthResponse> {
     getClaimsHealth(),
     getTasksHealth(),
   ])
-
-  const DOWN_CLAIMS: ClaimsHealth = { status: 'down', latencyMs: 0, totalClaims: 0, recentClaims: [] }
-  const DOWN_TASKS: TasksHealth = { status: 'down', latencyMs: 0, totalTasks: 0, recentTasks: [] }
 
   return {
     services: {
