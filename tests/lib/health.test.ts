@@ -56,6 +56,48 @@ describe('getHealthResponse', () => {
     expect(result.services.claims.status).toBe('degraded')
   })
 
+  it('marks a service degraded when latency >= 1000ms', async () => {
+    let nowCalls = 0
+    vi.spyOn(Date, 'now').mockImplementation(() => {
+      // Simulate 1500ms latency for claims (1000 -> 2500)
+      // and fast response for tasks (2500 -> 2600)
+      if (nowCalls === 0) {
+        nowCalls++
+        return 1000
+      }
+      if (nowCalls === 1) {
+        nowCalls++
+        return 2500
+      }
+      if (nowCalls === 2) {
+        nowCalls++
+        return 2500
+      }
+      nowCalls++
+      return 2600
+    })
+
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify([
+        { claimId: 'C1', status: 'Approved', lastUpdated: '2026-01-01' },
+      ]), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }))
+    )
+
+    const { getHealthResponse } = await import('@/lib/health')
+    const result = await getHealthResponse()
+
+    expect(result.services.claims.status).toBe('degraded')
+    expect(result.services.claims.latencyMs).toBe(1500)
+    expect(result.services.tasks.status).toBe('up')
+  })
+
   it('caps recentClaims at 5 even when backend returns more', async () => {
     const claims = Array.from({ length: 10 }, (_, i) => ({
       claimId: String(i), status: 'Approved', lastUpdated: '',
