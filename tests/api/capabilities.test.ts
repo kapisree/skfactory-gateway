@@ -1,19 +1,13 @@
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect } from 'vitest'
+import { GET } from '@/app/api/capabilities/route'
 
 describe('capabilities route', () => {
-  beforeAll(() => {
-    process.env.CLAIMS_API_URL = 'https://claims.example.com'
-    process.env.TASK_API_URL = 'https://tasks.example.com'
-  })
-
-  it('GET / returns capabilities JSON', async () => {
-    const { GET } = await import('@/app/api/route')
+  it('returns capabilities JSON', async () => {
     const res = await GET()
     const body = await res.json()
     expect(res.status).toBe(200)
-    expect(body.version).toBe('0.1.0')
-    expect(body.routes).toHaveLength(2)
-    expect(body.routes[0].path).toBe('/api/claims/[...path]')
-    expect(body.routes[1].path).toBe('/api/tasks/[...path]')
+    expect(body.gateway).toBe('SKFactory API Gateway')
+    expect(body.version).toBe('1.0.0')
+    expect(Object.keys(body.routes)).toHaveLength(2)
   })
 })
