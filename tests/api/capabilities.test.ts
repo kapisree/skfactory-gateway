@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { GET } from '@/app/api/capabilities/route'
+import { GET } from '@/app/api/route'
 
 describe('capabilities route', () => {
   it('returns capabilities JSON', async () => {
