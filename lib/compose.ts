@@ -8,8 +8,8 @@ export interface ComposedView {
 
 export async function getComposedView(): Promise<ComposedView> {
   const [claimsRes, tasksRes] = await Promise.all([
-    fetchWithTimeout(BACKEND_URLS.claims, { method: 'GET' }),
-    fetchWithTimeout(BACKEND_URLS.tasks, { method: 'GET' }),
+    fetchWithTimeout(`${BACKEND_URLS.claims}/claims`, { method: 'GET' }),
+    fetchWithTimeout(`${BACKEND_URLS.tasks}/tasks`, { method: 'GET' }),
   ])
   const claims: Claim[] = claimsRes.ok ? await claimsRes.json() : []
   const tasks: Task[] = tasksRes.ok ? await tasksRes.json() : []

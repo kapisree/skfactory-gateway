@@ -4,14 +4,20 @@ import { useState } from 'react'
 export function CreateTaskForm({ onCreated }: { onCreated?: () => void }) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    await fetch('/api/tasks', {
+    setError(null)
+    const res = await fetch('/api/tasks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title, description: description || null }),
     })
+    if (!res.ok) {
+      setError('Failed to create task. Please try again.')
+      return
+    }
     setTitle('')
     setDescription('')
     onCreated?.()
@@ -38,6 +44,7 @@ export function CreateTaskForm({ onCreated }: { onCreated?: () => void }) {
       >
         Create Task
       </button>
+      {error && <p role="alert">{error}</p>}
     </form>
   )
 }
